@@ -1,13 +1,9 @@
-import 'package:bodybuddiesapp/pages/bookings_page.dart';
-import 'package:bodybuddiesapp/pages/main_scaffold.dart';
-import 'package:bodybuddiesapp/pages/on_boarding_page.dart';
-import 'package:bodybuddiesapp/services/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_signin_button/button_list.dart';
-import 'package:flutter_signin_button/button_view.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../services/authentication.dart';
+import '../utils/colors.dart';
 
 class AppleSignInBTN extends StatefulWidget {
   const AppleSignInBTN({Key? key}) : super(key: key);
@@ -22,27 +18,37 @@ class _AppleSignInBTNState extends State<AppleSignInBTN> {
   @override
   Widget build(BuildContext context) {
     return _isSigningIn
-        ? CircularProgressIndicator(
-            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+        ? const CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation<Color>(bbAccent),
           )
-        : FutureBuilder(
-            future: Authentication.initializeFirebase(context: context),
-            builder: (context, snapshot) {
-              if (snapshot.hasError) {
-                return Text('Error initializing Firebase');
-              } else if (snapshot.connectionState == ConnectionState.done) {
-                return SignInButton(
-                  Buttons.Apple,
-                  onPressed: () => onSignInClicked(),
-                );
-              }
-              return const CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(
-                  Colors.orange,
-                ),
-              );
-            },
-          );
+        : _buildEditorialButton();
+  }
+
+  Widget _buildEditorialButton() {
+    return SizedBox(
+      width: double.infinity,
+      height: 56,
+      child: OutlinedButton.icon(
+        onPressed: () => onSignInClicked(),
+        icon: const Icon(Icons.apple, color: Colors.white, size: 22),
+        label: Text(
+          "Continue with Apple",
+          style: GoogleFonts.inter(
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: Colors.white,
+          ),
+        ),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: bbText,
+          side: BorderSide.none,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(14),
+          ),
+          elevation: 0,
+        ),
+      ),
+    );
   }
 
   void onSignInClicked() async {
@@ -57,37 +63,15 @@ class _AppleSignInBTNState extends State<AppleSignInBTN> {
 
       if (user != null) {
         print('Apple sign-in successful for: ${user.email}');
-        
-        // Check if user document exists
-        final userExists = await CloudFirestore().isUserExists();
-        
-        if (!mounted) return;
-        
-        if (userExists) {
-          print('User document exists, navigating to main app');
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => MainScaffold(),
-            ),
-          );
-        } else {
-          print('User document does not exist, navigating to onboarding');
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => OnBoardingPage(),
-            ),
-          );
-        }
-      } else {
-        print('Apple sign-in returned null user');
       }
     } catch (e) {
       print('Error during Apple sign-in: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Sign-in failed. Please try again.'),
-            backgroundColor: Colors.red.shade700,
+            content: Text('Sign-in failed. Please try again.',
+                style: GoogleFonts.inter()),
+            backgroundColor: bbCard,
           ),
         );
       }

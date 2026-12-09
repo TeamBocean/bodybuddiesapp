@@ -24,6 +24,10 @@ migrate_working_dir/
 # Environment files
 .env
 
+# Release signing secrets
+key.properties
+keystore.jks
+
 # Flutter/Dart/Pub related
 **/doc/api/
 **/ios/Flutter/.last_build_id
@@ -56,4 +60,5 @@ node_modules/
 package-lock.json
 
 # Admin scripts with sensitive operations
-scripts/
+scripts/*
+!scripts/release_to_testflight.sh
